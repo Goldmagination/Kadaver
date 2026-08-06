@@ -32,11 +32,13 @@
   "works": {
     "filters": {
       "all": "All",
+      "byType": "By type",
       "byLanguage": "By Language",
       "byTag": "By Tag",
       "byAuthor": "By Author",
       "recent": "Recent",
-      "popular": "Popular"
+      "popular": "Popular",
+      "reset": "Reset filters"
     },
     "tags": {
       "love": "Love",
@@ -56,7 +58,15 @@
     "share": "Share",
     "by": "by",
     "inProgress": "Work in Progress",
-    "toBeContinued": "To be continued..."
+    "toBeContinued": "To be continued...",
+    "empty": {
+      "title": "No works published yet.",
+      "hint": "Submit your work!"
+    },
+    "noMatches": {
+      "title": "Nothing matches that selection.",
+      "hint": "Try another type or language."
+    }
   },
   "submit": {
     "title": "Submit Your Work",

@@ -1,16 +1,11 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import type { Locale } from '@/i18n.config'
 import Link from 'next/link'
 
-interface FeaturedWorksProps {
-  locale: Locale
-  dictionary: any
-}
-
-interface Work {
+export interface FeaturedWork {
   id: string
   slug: string
   title: string
@@ -21,29 +16,16 @@ interface Work {
   tags: Array<{ tag: { slug: string; nameEn: string; nameDe: string; nameRu: string } }>
 }
 
-export default function FeaturedWorks({ locale, dictionary }: FeaturedWorksProps) {
+interface FeaturedWorksProps {
+  locale: Locale
+  dictionary: any
+  /** Passed in from the server so the links are in the HTML a crawler receives. */
+  works: FeaturedWork[]
+}
+
+export default function FeaturedWorks({ locale, dictionary, works }: FeaturedWorksProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const isInView = useInView(containerRef, { once: true, amount: 0.2 })
-  const [works, setWorks] = useState<Work[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    // First try to get featured works, then fall back to latest
-    fetch('/api/works?featured=true&limit=3')
-      .then(res => res.json())
-      .then(data => {
-        if (data.works && data.works.length > 0) {
-          setWorks(data.works)
-        } else {
-          // No featured works, get latest instead
-          return fetch('/api/works?limit=3')
-            .then(res => res.json())
-            .then(data => setWorks(data.works || []))
-        }
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false))
-  }, [])
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -82,16 +64,10 @@ export default function FeaturedWorks({ locale, dictionary }: FeaturedWorksProps
           <div className="w-20 h-1 bg-blood-red mx-auto" />
         </motion.div>
 
-        {loading ? (
-          <div className="text-center py-12">
-            <div className="text-ink-black/50 font-serif text-xl">Loading...</div>
-          </div>
-        ) : works.length === 0 ? (
+        {works.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-ink-black/60 font-serif text-xl italic">
-              {locale === 'de' && 'Noch keine Werke veröffentlicht.'}
-              {locale === 'en' && 'No works published yet. Be the first to submit!'}
-              {locale === 'ru' && 'Произведения пока не опубликованы.'}
+              {dictionary.works.empty.title}
             </p>
           </div>
         ) : (

@@ -1,33 +1,87 @@
 import type { Metadata } from 'next'
 import { getDictionary } from '@/lib/dictionary'
-import type { Locale } from '@/i18n.config'
+import { i18n, type Locale } from '@/i18n.config'
+import { languageAlternates, localeUrl, siteName, siteUrl } from '@/lib/site'
+import '../globals.css'
+
+export function generateStaticParams() {
+  return i18n.locales.map((locale) => ({ locale }))
+}
+
+const KEYWORDS: Record<Locale, string[]> = {
+  en: ['poetry', 'poems', 'short stories', 'novels', 'literary society', 'Kadaver', 'contemporary poetry'],
+  de: ['Lyrik', 'Gedichte', 'Erzählungen', 'Romane', 'Literaturgesellschaft', 'Kadaver', 'zeitgenössische Dichtung'],
+  ru: ['стихи', 'поэзия', 'рассказы', 'романы', 'литературное общество', 'Кадавер', 'современная поэзия'],
+  uk: ['вірші', 'поезія', 'оповідання', 'романи', 'літературне товариство', 'Кадавер', 'сучасна поезія'],
+}
 
 export async function generateMetadata({
-  params: { locale }
+  params: { locale },
 }: {
   params: { locale: Locale }
 }): Promise<Metadata> {
   const dictionary = await getDictionary(locale)
-  
+  const title = `${dictionary.common.title} — ${dictionary.common.subtitle}`
+
   return {
-    title: `${dictionary.common.title} - ${dictionary.common.subtitle}`,
-    description: dictionary.homepage.hero.subtitle,
-    keywords: ['poetry', 'poems', 'Kadaver', 'literature', 'German poetry', 'Russian poetry', 'English poetry'],
-    authors: [{ name: 'Kadaver Society' }],
-    openGraph: {
-      title: `${dictionary.common.title} - ${dictionary.common.subtitle}`,
-      description: dictionary.homepage.hero.subtitle,
-      type: 'website',
-      locale: locale,
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: title,
+      template: `%s — ${dictionary.common.title}`,
     },
+    description: dictionary.homepage.hero.subtitle,
+    applicationName: siteName,
+    keywords: KEYWORDS[locale],
+    authors: [{ name: 'Kadaver Society' }],
+    alternates: {
+      canonical: localeUrl(locale),
+      languages: languageAlternates(),
+    },
+    openGraph: {
+      title,
+      description: dictionary.homepage.hero.subtitle,
+      url: localeUrl(locale),
+      siteName,
+      locale,
+      type: 'website',
+      images: [{ url: '/logo.png' }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: dictionary.homepage.hero.subtitle,
+      images: ['/logo.png'],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+        'max-video-preview': -1,
+      },
+    },
+    verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+      : undefined,
   }
 }
 
 export default function LocaleLayout({
   children,
+  params: { locale },
 }: {
   children: React.ReactNode
   params: { locale: Locale }
 }) {
-  return <>{children}</>
+  return (
+    <html lang={locale}>
+      <body className="min-h-screen relative">
+        <div className="noise-overlay" />
+        <div className="paper-texture min-h-screen">{children}</div>
+      </body>
+    </html>
+  )
 }

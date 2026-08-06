@@ -1,3 +1,5 @@
+import { cache } from 'react'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getDictionary } from '@/lib/dictionary'
 import type { Locale } from '@/i18n.config'
@@ -7,6 +9,9 @@ import Footer from '@/components/layout/Footer'
 import Link from 'next/link'
 import WorkReader from '@/components/works/WorkReader'
 import ViewCounter from '@/components/works/ViewCounter'
+import { jsonLdScript, pageMetadata, toDescription } from '@/lib/seo'
+import { localeUrl, siteName } from '@/lib/site'
+import { schemaType, typeLabel } from '@/lib/work-meta'
 
 interface WorkPageProps {
   params: {
@@ -15,7 +20,8 @@ interface WorkPageProps {
   }
 }
 
-async function getWork(slug: string) {
+// `cache` keeps generateMetadata and the page itself down to a single query.
+const getWork = cache(async (slug: string) => {
   try {
     const work = await prisma.work.findUnique({
       where: { slug },
@@ -36,6 +42,31 @@ async function getWork(slug: string) {
     console.error('Failed to fetch work:', error)
     return null
   }
+})
+
+export async function generateMetadata({ params: { locale, slug } }: WorkPageProps): Promise<Metadata> {
+  const work = await getWork(slug)
+
+  if (!work || !work.published) {
+    return { title: 'Not found', robots: { index: false, follow: false } }
+  }
+
+  const body = work.excerpt || work.content || work.chapters[0]?.content || ''
+  const author = work.author.name.trim()
+
+  return pageMetadata({
+    locale,
+    path: `/works/${work.slug}`,
+    title: `${work.title.trim()} — ${author}`,
+    description: toDescription(body, `${typeLabel(work.type, locale, 'singular')} — ${author}`),
+    // The text itself only exists in one language, so all four UI variants
+    // consolidate onto the one served in the language the work is written in.
+    canonical: localeUrl(work.language, `/works/${work.slug}`),
+    alternates: false,
+    type: 'article',
+    publishedTime: (work.publishedAt ?? work.createdAt).toISOString(),
+    authors: [author],
+  })
 }
 
 export default async function WorkPage({ params: { locale, slug } }: WorkPageProps) {
@@ -46,6 +77,43 @@ export default async function WorkPage({ params: { locale, slug } }: WorkPagePro
     notFound()
   }
 
+  const workUrl = localeUrl(work.language, `/works/${work.slug}`)
+
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': schemaType(work.type),
+      name: work.title,
+      headline: work.title,
+      url: workUrl,
+      inLanguage: work.language,
+      datePublished: (work.publishedAt ?? work.createdAt).toISOString(),
+      dateModified: work.updatedAt.toISOString(),
+      isAccessibleForFree: true,
+      author: {
+        '@type': 'Person',
+        name: work.author.name,
+        url: localeUrl(locale, `/authors/${work.author.slug}`),
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: siteName,
+        url: localeUrl(locale),
+      },
+      ...(work.tags.length > 0 && { keywords: work.tags.map((t) => t.tag.nameEn).join(', ') }),
+      ...(work.excerpt || work.content ? { abstract: toDescription(work.excerpt || work.content, work.title, 300) } : {}),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: dictionary.navigation.home, item: localeUrl(locale) },
+        { '@type': 'ListItem', position: 2, name: dictionary.navigation.works, item: localeUrl(locale, '/works') },
+        { '@type': 'ListItem', position: 3, name: work.title, item: workUrl },
+      ],
+    },
+  ]
+
   const getTagName = (tag: { nameEn: string; nameDe: string; nameRu: string }) => {
     if (locale === 'de') return tag.nameDe
     if (locale === 'ru') return tag.nameRu
@@ -54,6 +122,8 @@ export default async function WorkPage({ params: { locale, slug } }: WorkPagePro
 
   return (
     <main className="min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(structuredData)} />
+
       <Navigation locale={locale} dictionary={dictionary} />
 
       {/* Work Header */}
@@ -106,11 +176,13 @@ export default async function WorkPage({ params: { locale, slug } }: WorkPagePro
                   {locale === 'de' && 'In Arbeit'}
                   {locale === 'en' && 'Work in Progress'}
                   {locale === 'ru' && 'В процессе написания'}
+                  {locale === 'uk' && 'У процесі написання'}
                 </p>
                 <p className="text-sm text-ink-black/60 font-sans">
                   {locale === 'de' && 'Dieses Werk wird noch fortgesetzt. Weitere Kapitel folgen.'}
                   {locale === 'en' && 'This work is still being written. More chapters coming soon.'}
                   {locale === 'ru' && 'Это произведение ещё пишется. Новые главы скоро появятся.'}
+                  {locale === 'uk' && 'Цей твір ще пишеться. Нові розділи скоро з’являться.'}
                 </p>
               </div>
             </div>
@@ -177,6 +249,7 @@ export default async function WorkPage({ params: { locale, slug } }: WorkPagePro
               {locale === 'de' && 'Über den Autor'}
               {locale === 'en' && 'About the Author'}
               {locale === 'ru' && 'Об авторе'}
+              {locale === 'uk' && 'Про автора'}
             </h2>
             <div className="brutalist-border bg-paper p-6">
               <h3 className="text-xl font-serif font-bold text-ink-black mb-2">

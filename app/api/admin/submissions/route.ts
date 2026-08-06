@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { prisma } from '@/lib/db'
+import { uniqueSlug } from '@/lib/slug'
 
 // Helper to securely check if the request is authorized
 function isAuthorized(request: NextRequest): boolean {
@@ -203,30 +204,19 @@ async function handleNewWorkApproval(
   })
 
   if (!author) {
-    // Create a new author
-    const slug = submission.authorName
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .trim()
-
+    // Create a new author. Cyrillic and umlauts are transliterated, otherwise
+    // the slug would collapse to a bare timestamp.
     author = await prisma.author.create({
       data: {
         name: submission.authorName,
-        slug: `${slug}-${Date.now()}`,
+        slug: uniqueSlug(submission.authorName),
         languages: [submission.language],
       }
     })
   }
 
   // Create the work
-  const workSlug = submission.title
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .trim()
+  const workSlug = uniqueSlug(submission.title)
 
   // Prepare content for Work record
   let finalContent: string | null = submission.content
@@ -262,7 +252,7 @@ async function handleNewWorkApproval(
       title: submission.title,
       content: finalContent,
       excerpt: excerpt,
-      slug: `${workSlug}-${Date.now()}`,
+      slug: workSlug,
       language: submission.language,
       authorId: author.id,
       published: true,

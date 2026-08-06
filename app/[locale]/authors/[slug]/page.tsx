@@ -1,3 +1,5 @@
+import { cache } from 'react'
+import type { Metadata } from 'next'
 import { getDictionary } from '@/lib/dictionary'
 import type { Locale } from '@/i18n.config'
 import Navigation from '@/components/navigation/Navigation'
@@ -5,16 +7,22 @@ import Footer from '@/components/layout/Footer'
 import { prisma } from '@/lib/db'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { jsonLdScript, pageMetadata, toDescription } from '@/lib/seo'
+import { localeUrl } from '@/lib/site'
+
+export const revalidate = 600
 
 interface AuthorPageProps {
     params: { locale: Locale; slug: string }
 }
 
-async function getAuthor(slug: string) {
+const getAuthor = cache(async (slug: string) => {
     return prisma.author.findUnique({
         where: { slug },
         include: {
             works: {
+                // Unpublished works 404 on their own page — never link to them.
+                where: { published: true },
                 orderBy: { createdAt: 'desc' },
                 select: {
                     id: true,
@@ -29,6 +37,36 @@ async function getAuthor(slug: string) {
             },
         },
     })
+})
+
+const authorBio = (
+    author: { bio: string | null; bioDe: string | null; bioRu: string | null; bioEn: string | null },
+    locale: Locale,
+) =>
+    (locale === 'de' ? author.bioDe : locale === 'ru' ? author.bioRu : author.bioEn ?? author.bio) ?? author.bio
+
+export async function generateMetadata({ params: { locale, slug } }: AuthorPageProps): Promise<Metadata> {
+    const author = await getAuthor(slug)
+
+    if (!author) {
+        return { title: 'Not found', robots: { index: false, follow: false } }
+    }
+
+    const fallback: Record<Locale, string> = {
+        de: `Werke von ${author.name} im Archiv der Kadaver-Gesellschaft.`,
+        en: `Works by ${author.name} in the Kadaver society archive.`,
+        ru: `Произведения автора ${author.name} в архиве общества «Кадавер».`,
+        uk: `Твори автора ${author.name} в архіві товариства «Кадавер».`,
+    }
+
+    return pageMetadata({
+        locale,
+        path: `/authors/${author.slug}`,
+        title: author.name,
+        description: toDescription(authorBio(author, locale), fallback[locale]),
+        type: 'article',
+        image: author.portraitUrl || '/logo.png',
+    })
 }
 
 export default async function AuthorPage({ params: { locale, slug } }: AuthorPageProps) {
@@ -39,10 +77,7 @@ export default async function AuthorPage({ params: { locale, slug } }: AuthorPag
 
     if (!author) notFound()
 
-    const bio =
-        locale === 'de' ? author.bioDe :
-            locale === 'ru' ? author.bioRu :
-                author.bioEn ?? author.bio
+    const bio = authorBio(author, locale)
 
     const yearsLabel = author.birthYear
         ? `${author.birthYear}${author.deathYear ? ` — ${author.deathYear}` : ' —'}`
@@ -54,8 +89,38 @@ export default async function AuthorPage({ params: { locale, slug } }: AuthorPag
         NOVEL: { en: 'Novel', de: 'Roman', ru: 'Роман', uk: 'Роман' },
     }
 
+    const structuredData = {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name: author.name,
+        ...(author.nameOriginal ? { alternateName: author.nameOriginal } : {}),
+        url: localeUrl(locale, `/authors/${author.slug}`),
+        ...(bio ? { description: bio } : {}),
+        ...(author.portraitUrl ? { image: author.portraitUrl } : {}),
+        ...(author.nationality ? { nationality: author.nationality } : {}),
+        ...(author.birthYear ? { birthDate: String(author.birthYear) } : {}),
+        ...(author.deathYear ? { deathDate: String(author.deathYear) } : {}),
+        ...(author.wikipediaUrl || author.websiteUrl
+            ? { sameAs: [author.wikipediaUrl, author.websiteUrl].filter(Boolean) }
+            : {}),
+        ...(author.works.length > 0
+            ? {
+                  // Ties the author to their works so a crawler can walk from
+                  // this page into the catalogue.
+                  subjectOf: author.works.map((work) => ({
+                      '@type': 'CreativeWork',
+                      name: work.title,
+                      url: localeUrl(work.language, `/works/${work.slug}`),
+                      inLanguage: work.language,
+                  })),
+              }
+            : {}),
+    }
+
     return (
         <main className="min-h-screen">
+            <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(structuredData)} />
+
             <Navigation locale={locale} dictionary={dictionary} />
 
             {/* Header */}

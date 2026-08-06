@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { getDictionary } from '@/lib/dictionary'
 import type { Locale } from '@/i18n.config'
 import Navigation from '@/components/navigation/Navigation'
@@ -5,6 +6,9 @@ import Footer from '@/components/layout/Footer'
 import { prisma } from '@/lib/db'
 import AuthorList from '@/components/authors/AuthorList'
 import type { Author } from '@/lib/generated/prisma'
+import { pageMetadata } from '@/lib/seo'
+
+export const revalidate = 600
 
 async function getAuthors(): Promise<Author[]> {
   try {
@@ -20,6 +24,33 @@ async function getAuthors(): Promise<Author[]> {
   }
 }
 
+const pageTitle: Record<Locale, string> = {
+  de: 'Unsere Autoren',
+  en: 'Our Authors',
+  ru: 'Наши авторы',
+  uk: 'Наші автори'
+}
+
+const pageSubtitle: Record<Locale, string> = {
+  de: 'Die Stimmen hinter den Werken',
+  en: 'The voices behind the works',
+  ru: 'Голоса за произведениями',
+  uk: 'Голоси за творами'
+}
+
+export async function generateMetadata({
+  params: { locale }
+}: {
+  params: { locale: Locale }
+}): Promise<Metadata> {
+  return pageMetadata({
+    locale,
+    path: '/authors',
+    title: pageTitle[locale],
+    description: pageSubtitle[locale],
+  })
+}
+
 export default async function AuthorsPage({
   params: { locale }
 }: {
@@ -27,20 +58,6 @@ export default async function AuthorsPage({
 }) {
   const dictionary = await getDictionary(locale)
   const authors = await getAuthors()
-
-  const pageTitle = {
-    de: 'Unsere Autoren',
-    en: 'Our Authors',
-    ru: 'Наши авторы',
-    uk: 'Наші автори'
-  }
-
-  const pageSubtitle = {
-    de: 'Die Stimmen hinter den Werken',
-    en: 'The voices behind the works',
-    ru: 'Голоса за произведениями',
-    uk: 'Голоси за творами'
-  }
 
   return (
     <main className="min-h-screen">
