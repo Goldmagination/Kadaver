@@ -121,34 +121,34 @@ export default async function WorkPage({ params: { locale, slug } }: WorkPagePro
   }
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen print:min-h-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(structuredData)} />
 
       <Navigation locale={locale} dictionary={dictionary} />
 
       {/* Work Header */}
-      <section className="relative pt-32 pb-16 px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-paper via-paper/95 to-paper/90" />
+      <section className="relative pt-32 pb-16 px-6 overflow-hidden print:p-0 print:pb-8 print:overflow-visible">
+        <div className="absolute inset-0 bg-gradient-to-b from-paper via-paper/95 to-paper/90 print:hidden" />
 
         <div className="relative z-10 max-w-4xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-4 mb-4">
+          <div className="flex items-center justify-center gap-4 mb-4 print:hidden">
             <span className="inline-block px-3 py-1 text-xs font-mono text-ink-black/60 uppercase border border-ink-black/20">
               {work.language}
             </span>
             <ViewCounter slug={work.slug} initialCount={work.viewCount} />
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-serif font-bold text-ink-black mb-6">
+          <h1 className="text-4xl md:text-6xl font-serif font-bold text-ink-black mb-6 print:text-[24pt] print:mb-3">
             {work.title}
           </h1>
 
-          <div className="w-20 h-1 bg-blood-red mx-auto mb-6" />
+          <div className="w-20 h-1 bg-blood-red mx-auto mb-6 print:mb-3" />
 
-          <p className="text-xl text-ink-black/70 font-sans">
+          <p className="text-xl text-ink-black/70 font-sans print:text-[12pt]">
             {dictionary.works.by}{' '}
             <Link
               href={`/${locale}/authors/${work.author.slug}`}
-              className="text-blood-red hover:text-ink-black transition-colors"
+              className="text-blood-red hover:text-ink-black transition-colors print:text-ink-black"
             >
               {work.author.name}
             </Link>
@@ -160,14 +160,14 @@ export default async function WorkPage({ params: { locale, slug } }: WorkPagePro
         </div>
 
         {/* Decorative elements */}
-        <div className="absolute top-40 left-10 text-vertical-rl text-ink-black/5 font-serif text-8xl select-none hidden lg:block">
+        <div className="absolute top-40 left-10 text-vertical-rl text-ink-black/5 font-serif text-8xl select-none hidden lg:block print:hidden">
           {work.title.substring(0, 10)}
         </div>
       </section>
 
       {/* Work in Progress Banner */}
       {work.status === 'IN_PROGRESS' && (
-        <section className="px-6">
+        <section className="px-6 print:hidden">
           <div className="max-w-3xl mx-auto">
             <div className="bg-gold-leaf/10 border-l-4 border-gold-leaf p-4 flex items-center gap-3">
               <span className="text-2xl">📝</span>
@@ -191,13 +191,13 @@ export default async function WorkPage({ params: { locale, slug } }: WorkPagePro
       )}
 
       {/* Work Content */}
-      <section className="py-16 px-6">
+      <section className="py-16 px-6 print:p-0">
         <div className="max-w-3xl mx-auto">
           <WorkReader work={work} locale={locale} />
 
           {/* Tags */}
           {work.tags && work.tags.length > 0 && (
-            <div className="flex flex-wrap gap-3 mt-8 justify-center">
+            <div className="flex flex-wrap gap-3 mt-8 justify-center print:hidden">
               {work.tags.map((t) => (
                 <span
                   key={t.tag.slug}
@@ -211,7 +211,7 @@ export default async function WorkPage({ params: { locale, slug } }: WorkPagePro
 
           {/* Audio Player */}
           {work.audioUrl && (
-            <div className="mt-12 brutalist-border p-6 bg-ink-black/5">
+            <div className="mt-12 brutalist-border p-6 bg-ink-black/5 print:hidden">
               <p className="text-sm text-ink-black/60 mb-4 font-sans">
                 {dictionary.works.listenTo}
                 {work.audioReader && ` • ${work.audioReader}`}
@@ -229,8 +229,13 @@ export default async function WorkPage({ params: { locale, slug } }: WorkPagePro
             </p>
           )}
 
+          {/* A printout has no address bar: say where the text lives. */}
+          <p className="hidden print:block mt-10 pt-3 border-t border-ink-black/20 text-center font-sans text-[9pt] text-ink-black/60">
+            {dictionary.common.title} — {workUrl}
+          </p>
+
           {/* Back Link */}
-          <div className="text-center mt-12">
+          <div className="text-center mt-12 print:hidden">
             <Link
               href={`/${locale}/works`}
               className="inline-block brutalist-border px-6 py-3 bg-ink-black text-paper hover:bg-blood-red transition-colors font-medium"
@@ -243,7 +248,7 @@ export default async function WorkPage({ params: { locale, slug } }: WorkPagePro
 
       {/* Author Info */}
       {work.author.bio && (
-        <section className="py-16 px-6 bg-ink-black/5">
+        <section className="py-16 px-6 bg-ink-black/5 print:hidden">
           <div className="max-w-3xl mx-auto">
             <h2 className="text-2xl font-serif font-bold text-ink-black mb-4">
               {locale === 'de' && 'Über den Autor'}

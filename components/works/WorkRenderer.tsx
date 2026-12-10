@@ -5,6 +5,30 @@ import { motion } from 'framer-motion'
 import { RenderingConfig, defaultConfig } from '@/lib/types/rendering'
 import { cn } from '@/lib/utils'
 
+/**
+ * Splits a poem into stanzas so print can keep each one on a single page.
+ *
+ * Stanzas become block spans inside the same <pre>, which renders exactly
+ * like the unsplit text as long as the gap between two blocks carries one
+ * newline fewer: the newline that ends a stanza's last line is implied by the
+ * block boundary. A gap before the first stanza has no such boundary and
+ * keeps all its newlines.
+ */
+function splitStanzas(content: string): Array<{ text: string; stanza: boolean }> {
+    const parts: Array<{ text: string; stanza: boolean }> = []
+
+    content.split(/(\n(?:[^\S\n]*\n)+)/).forEach((text, index) => {
+        if (!text) return
+        if (index % 2 === 0) {
+            parts.push({ text, stanza: true })
+        } else {
+            parts.push({ text: parts.length > 0 ? text.slice(1) : text, stanza: false })
+        }
+    })
+
+    return parts
+}
+
 interface WorkRendererProps {
     content: string | null
     config?: RenderingConfig | null
@@ -42,11 +66,13 @@ export default function WorkRenderer({
         'right': 'text-right',
     }[settings.textAlign || 'left']
 
+    // Screen sizes are tuned for reading at arm's length; on paper the same
+    // text would come out at 15–18pt, so print gets its own scale.
     const sizeClass = {
-        'sm': 'text-base',
-        'base': 'text-lg',
-        'lg': 'text-xl md:text-2xl',
-        'xl': 'text-2xl md:text-3xl',
+        'sm': 'text-base print:text-[11pt]',
+        'base': 'text-lg print:text-[12pt]',
+        'lg': 'text-xl md:text-2xl print:text-[13pt]',
+        'xl': 'text-2xl md:text-3xl print:text-[15pt]',
     }[settings.fontSize || 'lg']
 
     const leadingClass = {
@@ -79,14 +105,18 @@ export default function WorkRenderer({
         if (isPoem) {
             return (
                 <pre className={cn(
-                    "whitespace-pre-wrap overflow-x-auto",
+                    "whitespace-pre-wrap overflow-x-auto print:overflow-visible",
                     fontClass,
                     alignClass,
                     sizeClass,
                     leadingClass,
                     trackingClass
                 )}>
-                    {content}
+                    {splitStanzas(content).map((part, index) =>
+                        part.stanza
+                            ? <span key={index} className="stanza block">{part.text}</span>
+                            : part.text
+                    )}
                 </pre>
             )
         }

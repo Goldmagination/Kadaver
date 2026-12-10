@@ -105,6 +105,52 @@
   }
 }
 
+/* Print: ink on white, only the text. Page chrome is hidden per component
+   with Tailwind's print: variant; what lives here is global. */
+@media print {
+  @page {
+    margin: 18mm 20mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body,
+  .paper-texture {
+    min-height: 0 !important;
+  }
+
+  .noise-overlay,
+  .paper-texture::before {
+    display: none;
+  }
+
+  /* A stanza is read as one breath: move it to the next page whole rather
+     than split it. One longer than a page still breaks, as it must. */
+  .stanza {
+    break-inside: avoid;
+  }
+
+  /* Never strand a line or two of a stanza or paragraph across a break. */
+  pre,
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  h1,
+  h2 {
+    break-after: avoid;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
 @layer utilities {
   .animate-text-reveal {
     animation: textReveal 1s cubic-bezier(0.65, 0, 0.35, 1) forwards;

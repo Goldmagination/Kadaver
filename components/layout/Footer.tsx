@@ -8,7 +8,7 @@ interface FooterProps {
 
 export default function Footer({ dictionary }: FooterProps) {
   return (
-    <footer className="bg-ink-black text-paper py-12 px-6 relative overflow-hidden">
+    <footer className="bg-ink-black text-paper py-12 px-6 relative overflow-hidden print:hidden">
       <div className="absolute inset-0 opacity-10">
         <div className="absolute inset-0 bg-[url('/textures/noise.png')] bg-repeat" />
       </div>

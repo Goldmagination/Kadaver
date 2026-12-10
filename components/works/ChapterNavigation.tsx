@@ -29,7 +29,7 @@ export default function ChapterNavigation({
     if (!chapters || chapters.length === 0) return null
 
     return (
-        <div className="mb-12 sticky top-24 z-30">
+        <div className="mb-12 sticky top-24 z-30 print:hidden">
             <div className="relative">
                 <button
                     onClick={() => setIsOpen(!isOpen)}

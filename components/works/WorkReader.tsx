@@ -48,8 +48,8 @@ export default function WorkReader({ work, locale }: WorkReaderProps) {
                 />
             )}
 
-            <article className="brutalist-border bg-paper p-8 md:p-12 relative min-h-[50vh]">
-                <div className="absolute top-0 left-0 w-full h-1 bg-ink-black/5" />
+            <article className="brutalist-border bg-paper p-8 md:p-12 relative min-h-[50vh] print:border-0 print:shadow-none print:bg-transparent print:p-0 print:min-h-0">
+                <div className="absolute top-0 left-0 w-full h-1 bg-ink-black/5 print:hidden" />
 
                 {isNovel && (
                     <div className="mb-8 text-center">
@@ -75,7 +75,7 @@ export default function WorkReader({ work, locale }: WorkReaderProps) {
                 )}
 
                 {isNovel && (
-                    <div className="mt-12 pt-8 border-t border-ink-black/10 flex justify-between items-center text-sm font-mono text-ink-black/40">
+                    <div className="mt-12 pt-8 border-t border-ink-black/10 flex justify-between items-center text-sm font-mono text-ink-black/40 print:hidden">
                         <span>{activeChapterIndex + 1} / {work.chapters.length}</span>
                         {activeChapterIndex < work.chapters.length - 1 && (
                             <button

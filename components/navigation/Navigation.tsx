@@ -38,7 +38,7 @@ export default function Navigation({ locale, dictionary }: NavigationProps) {
     return (
         <>
             <motion.nav
-                className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-paper/90 backdrop-blur-md shadow-lg' : 'bg-transparent'
+                className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 print:hidden ${isScrolled ? 'bg-paper/90 backdrop-blur-md shadow-lg' : 'bg-transparent'
                     }`}
                 initial={{ y: -100 }}
                 animate={{ y: 0 }}
@@ -136,14 +136,14 @@ export default function Navigation({ locale, dictionary }: NavigationProps) {
             </motion.nav>
 
             <motion.div
-                className="fixed bottom-0 left-0 right-0 h-1 bg-blood-red z-50"
+                className="fixed bottom-0 left-0 right-0 h-1 bg-blood-red z-50 print:hidden"
                 style={{ scaleX: scrollYProgress }}
                 initial={{ scaleX: 0 }}
             />
 
             {isMenuOpen && (
                 <motion.div
-                    className="fixed inset-0 bg-paper z-40 md:hidden"
+                    className="fixed inset-0 bg-paper z-40 md:hidden print:hidden"
                     initial={{ x: '100%' }}
                     animate={{ x: 0 }}
                     exit={{ x: '100%' }}
