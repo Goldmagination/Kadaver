@@ -59,7 +59,8 @@ export default async function HomePage({
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: `${dictionary.common.title} — ${dictionary.common.subtitle}`,
-      alternateName: siteName,
+      // Russian readers spell the name both ways; the site uses «Кадавр».
+      alternateName: locale === 'ru' || locale === 'uk' ? [siteName, 'Кадавер'] : siteName,
       url: localeUrl(locale),
       inLanguage: locale,
       description: dictionary.common.description,
@@ -68,6 +69,7 @@ export default async function HomePage({
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: siteName,
+      alternateName: ['Кадавр', 'Кадавер'],
       url: siteUrl,
       logo: `${siteUrl}/logo.png`,
       description: dictionary.common.description,
