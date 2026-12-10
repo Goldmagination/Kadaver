@@ -65,8 +65,10 @@ export async function generateMetadata({
     },
     // Ownership tokens from Google Search Console and Yandex Webmaster
     // (most of the readers are Russian-speaking, so Yandex matters too).
+    // They are public by design — every page prints them — so kadaver.art's
+    // live in the code; the env vars override them for another deployment.
     verification: {
-      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || '9H9LuC_WjdKppmLpmiaHw0eDgDCwfOUjjcF6wSCh5kA',
       yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || undefined,
     },
   }
