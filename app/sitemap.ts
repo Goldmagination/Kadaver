@@ -16,17 +16,16 @@ const LOCALISED_ROUTES: Array<{ path: string; priority: number; changeFrequency:
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Deliberately no fallback to []: when a regeneration throws, the last good
+  // sitemap keeps being served, whereas an empty list would be cached for an
+  // hour and tell crawlers that every work has disappeared.
   const [works, authors] = await Promise.all([
-    prisma.work
-      .findMany({
-        where: { published: true },
-        select: { slug: true, language: true, updatedAt: true, publishedAt: true },
-        orderBy: { publishedAt: 'desc' },
-      })
-      .catch(() => []),
-    prisma.author
-      .findMany({ select: { slug: true, updatedAt: true } })
-      .catch(() => []),
+    prisma.work.findMany({
+      where: { published: true },
+      select: { slug: true, language: true, updatedAt: true, publishedAt: true },
+      orderBy: { publishedAt: 'desc' },
+    }),
+    prisma.author.findMany({ select: { slug: true, updatedAt: true } }),
   ])
 
   const now = new Date()

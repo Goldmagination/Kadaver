@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { getDictionary } from '@/lib/dictionary'
 import type { Locale } from '@/i18n.config'
 import { prisma } from '@/lib/db'
@@ -12,6 +12,7 @@ import ViewCounter from '@/components/works/ViewCounter'
 import { jsonLdScript, pageMetadata, toDescription } from '@/lib/seo'
 import { localeUrl, siteName } from '@/lib/site'
 import { schemaType, typeLabel } from '@/lib/work-meta'
+import { slugId, slugIdWhere } from '@/lib/slug'
 
 interface WorkPageProps {
   params: {
@@ -44,10 +45,27 @@ const getWork = cache(async (slug: string) => {
   }
 })
 
+// A link to a slug that has since been rewritten still carries the work's
+// numeric id; find where the work lives now.
+const getMovedSlug = cache(async (slug: string) => {
+  const id = slugId(slug)
+  if (!id) return null
+
+  const work = await prisma.work.findFirst({
+    where: { ...slugIdWhere(id), published: true },
+    select: { slug: true },
+  })
+  return work && work.slug !== slug ? work.slug : null
+})
+
 export async function generateMetadata({ params: { locale, slug } }: WorkPageProps): Promise<Metadata> {
   const work = await getWork(slug)
 
   if (!work || !work.published) {
+    // Redirect here as well as in the page, so it is a real 308 before any
+    // HTML is streamed.
+    const moved = await getMovedSlug(slug)
+    if (moved) permanentRedirect(`/${locale}/works/${moved}`)
     return { title: 'Not found', robots: { index: false, follow: false } }
   }
 
@@ -74,6 +92,8 @@ export default async function WorkPage({ params: { locale, slug } }: WorkPagePro
   const work = await getWork(slug)
 
   if (!work || !work.published) {
+    const moved = await getMovedSlug(slug)
+    if (moved) permanentRedirect(`/${locale}/works/${moved}`)
     notFound()
   }
 

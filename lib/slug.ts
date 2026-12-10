@@ -44,3 +44,17 @@ export function uniqueSlug(input: string, suffix: string | number = Date.now()):
   const base = slugify(input)
   return base ? `${base}-${suffix}` : `${suffix}`
 }
+
+/**
+ * The numeric suffix uniqueSlug appends. Rewriting a slug keeps it (the old
+ * `--1771779781998` became `pereryv-na-kofe-1771779781998`), so it identifies
+ * a work or author across renames and lets an old link find the current URL.
+ */
+export function slugId(slug: string): string | null {
+  return slug.match(/(?:^|-)(\d{10,})$/)?.[1] ?? null
+}
+
+/** Prisma filter for the record whose slug carries this id. */
+export function slugIdWhere(id: string) {
+  return { OR: [{ slug: id }, { slug: { endsWith: `-${id}` } }] }
+}

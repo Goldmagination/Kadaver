@@ -63,9 +63,12 @@ export async function generateMetadata({
         'max-video-preview': -1,
       },
     },
-    verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
-      : undefined,
+    // Ownership tokens from Google Search Console and Yandex Webmaster
+    // (most of the readers are Russian-speaking, so Yandex matters too).
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+      yandex: process.env.NEXT_PUBLIC_YANDEX_VERIFICATION || undefined,
+    },
   }
 }
 

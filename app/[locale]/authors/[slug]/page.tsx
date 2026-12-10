@@ -6,9 +6,10 @@ import Navigation from '@/components/navigation/Navigation'
 import Footer from '@/components/layout/Footer'
 import { prisma } from '@/lib/db'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { jsonLdScript, pageMetadata, toDescription } from '@/lib/seo'
 import { localeUrl } from '@/lib/site'
+import { slugId, slugIdWhere } from '@/lib/slug'
 
 export const revalidate = 600
 
@@ -39,6 +40,19 @@ const getAuthor = cache(async (slug: string) => {
     })
 })
 
+// A link to a slug that has since been rewritten still carries the author's
+// numeric id; find where the author page lives now.
+const getMovedSlug = cache(async (slug: string) => {
+    const id = slugId(slug)
+    if (!id) return null
+
+    const author = await prisma.author.findFirst({
+        where: slugIdWhere(id),
+        select: { slug: true },
+    })
+    return author && author.slug !== slug ? author.slug : null
+})
+
 const authorBio = (
     author: { bio: string | null; bioDe: string | null; bioRu: string | null; bioEn: string | null },
     locale: Locale,
@@ -49,6 +63,10 @@ export async function generateMetadata({ params: { locale, slug } }: AuthorPageP
     const author = await getAuthor(slug)
 
     if (!author) {
+        // Redirect here as well as in the page, so it is a real 308 before
+        // any HTML is streamed.
+        const moved = await getMovedSlug(slug)
+        if (moved) permanentRedirect(`/${locale}/authors/${moved}`)
         return { title: 'Not found', robots: { index: false, follow: false } }
     }
 
@@ -75,7 +93,11 @@ export default async function AuthorPage({ params: { locale, slug } }: AuthorPag
         getAuthor(slug),
     ])
 
-    if (!author) notFound()
+    if (!author) {
+        const moved = await getMovedSlug(slug)
+        if (moved) permanentRedirect(`/${locale}/authors/${moved}`)
+        notFound()
+    }
 
     const bio = authorBio(author, locale)
 
