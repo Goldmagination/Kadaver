@@ -6,15 +6,15 @@ import { pageMetadata } from '@/lib/seo'
 const title: Record<Locale, string> = {
   de: 'Über Kadaver',
   en: 'About Kadaver',
-  ru: 'О Кадавере',
-  uk: 'Про Кадавер',
+  ru: 'О Кадавре',
+  uk: 'Про Кадавр',
 }
 
 const description: Record<Locale, string> = {
   de: 'Kadaver ist ein lebendiges Archiv der Literatur — eine mehrsprachige Gesellschaft für Lyrik, Erzählungen und Romane, gegründet in Hamburg.',
   en: 'Kadaver is a living archive of literature — a multilingual society for poetry, tales and novels, founded in Hamburg.',
-  ru: '«Кадавер» — живой архив литературы: многоязычное общество поэтов, рассказчиков и романистов, основанное в Гамбурге.',
-  uk: '«Кадавер» — живий архів літератури: багатомовне товариство поетів, оповідачів і романістів, засноване в Гамбурзі.',
+  ru: '«Кадавр» — живой архив литературы: многоязычное общество поэтов, рассказчиков и романистов, основанное в Гамбурге.',
+  uk: '«Кадавр» — живий архів літератури: багатомовне товариство поетів, оповідачів і романістів, засноване в Гамбурзі.',
 }
 
 export async function generateMetadata({

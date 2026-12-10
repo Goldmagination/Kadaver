@@ -11,8 +11,8 @@ export function generateStaticParams() {
 const KEYWORDS: Record<Locale, string[]> = {
   en: ['poetry', 'poems', 'short stories', 'novels', 'literary society', 'Kadaver', 'contemporary poetry'],
   de: ['Lyrik', 'Gedichte', 'Erzählungen', 'Romane', 'Literaturgesellschaft', 'Kadaver', 'zeitgenössische Dichtung'],
-  ru: ['стихи', 'поэзия', 'рассказы', 'романы', 'литературное общество', 'Кадавер', 'современная поэзия'],
-  uk: ['вірші', 'поезія', 'оповідання', 'романи', 'літературне товариство', 'Кадавер', 'сучасна поезія'],
+  ru: ['стихи', 'поэзия', 'рассказы', 'романы', 'литературное общество', 'Кадавр', 'Кадавер', 'Kadaver', 'современная поэзия'],
+  uk: ['вірші', 'поезія', 'оповідання', 'романи', 'літературне товариство', 'Кадавр', 'Кадавер', 'Kadaver', 'сучасна поезія'],
 }
 
 export async function generateMetadata({
@@ -29,7 +29,7 @@ export async function generateMetadata({
       default: title,
       template: `%s — ${dictionary.common.title}`,
     },
-    description: dictionary.homepage.hero.subtitle,
+    description: dictionary.common.description,
     applicationName: siteName,
     keywords: KEYWORDS[locale],
     authors: [{ name: 'Kadaver Society' }],
@@ -39,7 +39,7 @@ export async function generateMetadata({
     },
     openGraph: {
       title,
-      description: dictionary.homepage.hero.subtitle,
+      description: dictionary.common.description,
       url: localeUrl(locale),
       siteName,
       locale,
@@ -49,7 +49,7 @@ export async function generateMetadata({
     twitter: {
       card: 'summary_large_image',
       title,
-      description: dictionary.homepage.hero.subtitle,
+      description: dictionary.common.description,
       images: ['/logo.png'],
     },
     robots: {

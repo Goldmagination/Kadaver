@@ -62,7 +62,7 @@ export default async function HomePage({
       alternateName: siteName,
       url: localeUrl(locale),
       inLanguage: locale,
-      description: dictionary.homepage.hero.subtitle,
+      description: dictionary.common.description,
     },
     {
       '@context': 'https://schema.org',
@@ -70,7 +70,7 @@ export default async function HomePage({
       name: siteName,
       url: siteUrl,
       logo: `${siteUrl}/logo.png`,
-      description: dictionary.homepage.hero.subtitle,
+      description: dictionary.common.description,
     },
   ]
 

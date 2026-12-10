@@ -73,8 +73,8 @@ export async function generateMetadata({ params: { locale, slug } }: AuthorPageP
     const fallback: Record<Locale, string> = {
         de: `Werke von ${author.name} im Archiv der Kadaver-Gesellschaft.`,
         en: `Works by ${author.name} in the Kadaver society archive.`,
-        ru: `Произведения автора ${author.name} в архиве общества «Кадавер».`,
-        uk: `Твори автора ${author.name} в архіві товариства «Кадавер».`,
+        ru: `Произведения автора ${author.name} в архиве общества «Кадавр».`,
+        uk: `Твори автора ${author.name} в архіві товариства «Кадавр».`,
     }
 
     return pageMetadata({

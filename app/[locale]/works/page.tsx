@@ -30,8 +30,8 @@ const pageSubtitle: Record<Locale, string> = {
 const metaDescription: Record<Locale, string> = {
   de: 'Gedichte, Erzählungen und Romane auf Deutsch, Russisch und Englisch — die vollständige Sammlung der Kadaver-Gesellschaft.',
   en: 'Poems, tales and novels in German, Russian and English — the complete collection of the Kadaver society.',
-  ru: 'Стихи, рассказы и романы на русском, немецком и английском — полное собрание общества «Кадавер».',
-  uk: 'Вірші, оповідання та романи українською, німецькою, російською та англійською — повна збірка товариства «Кадавер».',
+  ru: 'Стихи, рассказы и романы на русском, немецком и английском — полное собрание общества «Кадавр».',
+  uk: 'Вірші, оповідання та романи українською, німецькою, російською та англійською — повна збірка товариства «Кадавр».',
 }
 
 async function getWorks(): Promise<WorkListItem[]> {
