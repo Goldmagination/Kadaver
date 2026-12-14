@@ -7,6 +7,7 @@ import Footer from '@/components/layout/Footer'
 import { prisma } from '@/lib/db'
 import { jsonLdScript } from '@/lib/seo'
 import { localeUrl, siteName, siteUrl } from '@/lib/site'
+import { instagramUrl } from '@/lib/social'
 
 export const revalidate = 600
 
@@ -72,6 +73,7 @@ export default async function HomePage({
       alternateName: ['Кадавр', 'Кадавер'],
       url: siteUrl,
       logo: `${siteUrl}/logo.png`,
+      sameAs: [instagramUrl],
       description: dictionary.common.description,
     },
   ]
